@@ -4,17 +4,20 @@ package com.gallerypro5.app
 import android.app.Activity
 import android.os.Bundle
 import android.os.Build
-import android.content.pm.PackageManager
 import android.Manifest
+import android.content.pm.PackageManager
 import android.provider.MediaStore
+import android.net.Uri
 import android.widget.TextView
-import android.widget.LinearLayout
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.GridLayoutManager
 
 class MainActivity : Activity() {
 
-    private lateinit var output: TextView
+    private lateinit var recycler: RecyclerView
+    private lateinit var count: TextView
 
-    private fun requiredPermissions(): Array<String> {
+    private fun permissions(): Array<String> {
         return when {
             Build.VERSION.SDK_INT >= 34 -> arrayOf(
                 Manifest.permission.READ_MEDIA_IMAGES,
@@ -34,25 +37,20 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(24, 40, 24, 24)
+        setContentView(R.layout.activity_main)
 
-        output = TextView(this)
-        output.textSize = 18f
-        output.text = "Gallery Pro 5\nChecking permissions..."
+        recycler = findViewById(R.id.galleryRecycler)
+        count = findViewById(R.id.mediaCount)
 
-        layout.addView(output)
-        setContentView(layout)
+        recycler.layoutManager = GridLayoutManager(this, 2)
 
-        checkPermissions()
+        checkAccess()
     }
 
-    private fun checkPermissions() {
-        val permissions = requiredPermissions()
-
-        val missing = permissions.filter {
-            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+    private fun checkAccess() {
+        val missing = permissions().filter {
+            checkSelfPermission(it) !=
+                PackageManager.PERMISSION_GRANTED
         }
 
         if (missing.isEmpty()) {
@@ -65,63 +63,103 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
-        grantResults: IntArray
+        results: IntArray
     ) {
         super.onRequestPermissionsResult(
-            requestCode, permissions, grantResults
+            requestCode, permissions, results
         )
 
         if (requestCode == 100) {
-            if (grantResults.isNotEmpty() &&
-                grantResults.any {
-                    it == PackageManager.PERMISSION_GRANTED
-                }) {
+            if (results.any {
+                it == PackageManager.PERMISSION_GRANTED
+            }) {
                 loadMedia()
             } else {
-                output.text = "Media permission is required."
+                count.text = "Please allow media access."
             }
         }
     }
 
     private fun loadMedia() {
-        val items = mutableListOf<String>()
+        val items = mutableListOf<MediaItem>()
 
-        val imageUri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        val videoUri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        readImages(items)
+        readVideos(items)
+
+        count.text = "Photos & Videos: ${items.size}"
+
+        recycler.adapter = MediaAdapter(items)
+    }
+
+    private fun readImages(items: MutableList<MediaItem>) {
+        val collection =
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
 
         val projection = arrayOf(
-            MediaStore.MediaColumns.DISPLAY_NAME
+            MediaStore.Images.Media._ID,
+            MediaStore.Images.Media.DISPLAY_NAME
         )
 
-        try {
-            contentResolver.query(
-                imageUri, projection, null, null,
-                "${MediaStore.MediaColumns.DATE_ADDED} DESC"
-            )?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    items.add(
-                        "PHOTO: " + cursor.getString(0)
-                    )
-                }
+        contentResolver.query(
+            collection,
+            projection,
+            null,
+            null,
+            "${MediaStore.Images.Media.DATE_ADDED} DESC"
+        )?.use { cursor ->
+
+            val idColumn = cursor.getColumnIndexOrThrow(
+                MediaStore.Images.Media._ID
+            )
+
+            val nameColumn = cursor.getColumnIndexOrThrow(
+                MediaStore.Images.Media.DISPLAY_NAME
+            )
+
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idColumn)
+                val name = cursor.getString(nameColumn)
+
+                val uri = Uri.withAppendedId(collection, id)
+
+                items.add(MediaItem(uri, name, false))
             }
+        }
+    }
 
-            contentResolver.query(
-                videoUri, projection, null, null,
-                "${MediaStore.MediaColumns.DATE_ADDED} DESC"
-            )?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    items.add(
-                        "VIDEO: " + cursor.getString(0)
-                    )
-                }
+    private fun readVideos(items: MutableList<MediaItem>) {
+        val collection =
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+
+        val projection = arrayOf(
+            MediaStore.Video.Media._ID,
+            MediaStore.Video.Media.DISPLAY_NAME
+        )
+
+        contentResolver.query(
+            collection,
+            projection,
+            null,
+            null,
+            "${MediaStore.Video.Media.DATE_ADDED} DESC"
+        )?.use { cursor ->
+
+            val idColumn = cursor.getColumnIndexOrThrow(
+                MediaStore.Video.Media._ID
+            )
+
+            val nameColumn = cursor.getColumnIndexOrThrow(
+                MediaStore.Video.Media.DISPLAY_NAME
+            )
+
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idColumn)
+                val name = cursor.getString(nameColumn)
+
+                val uri = Uri.withAppendedId(collection, id)
+
+                items.add(MediaItem(uri, name, true))
             }
-
-            output.text =
-                "GALLERY PRO 5\n\nFound ${items.size} media files\n\n" +
-                items.joinToString("\n")
-
-        } catch (e: Exception) {
-            output.text = "Unable to read media: ${e.message}"
         }
     }
 }
