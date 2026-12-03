@@ -47,7 +47,7 @@
         <activity
             android:name=".AlbumActivity"
             android:exported="false" />
-
+ 
     </application>
 
 </manifest>
