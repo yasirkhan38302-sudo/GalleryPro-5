@@ -26,19 +26,56 @@ class MainActivity : Activity() {
                 Manifest.permission.READ_MEDIA_VIDEO,
                 Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
             )
+
             Build.VERSION.SDK_INT >= 33 -> arrayOf(
                 Manifest.permission.READ_MEDIA_IMAGES,
                 Manifest.permission.READ_MEDIA_VIDEO
             )
+
             else -> arrayOf(
                 Manifest.permission.READ_EXTERNAL_STORAGE
             )
         }
     }
 
+    private fun hasImageAccess(): Boolean {
+        return when {
+            Build.VERSION.SDK_INT >= 34 ->
+                checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) ==
+                    PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) ==
+                    PackageManager.PERMISSION_GRANTED
+
+            Build.VERSION.SDK_INT >= 33 ->
+                checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) ==
+                    PackageManager.PERMISSION_GRANTED
+
+            else ->
+                checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) ==
+                    PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    private fun hasVideoAccess(): Boolean {
+        return when {
+            Build.VERSION.SDK_INT >= 34 ->
+                checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) ==
+                    PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) ==
+                    PackageManager.PERMISSION_GRANTED
+
+            Build.VERSION.SDK_INT >= 33 ->
+                checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) ==
+                    PackageManager.PERMISSION_GRANTED
+
+            else ->
+                checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) ==
+                    PackageManager.PERMISSION_GRANTED
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContentView(R.layout.activity_main)
 
         recycler = findViewById(R.id.galleryRecycler)
@@ -63,7 +100,10 @@ class MainActivity : Activity() {
                 PackageManager.PERMISSION_GRANTED
         }
 
-        if (missing.isEmpty()) {
+        if (missing.isEmpty() ||
+            hasImageAccess() ||
+            hasVideoAccess()
+        ) {
             loadMedia()
         } else {
             requestPermissions(missing.toTypedArray(), 100)
@@ -80,12 +120,10 @@ class MainActivity : Activity() {
         )
 
         if (requestCode == 100) {
-            if (results.any {
-                it == PackageManager.PERMISSION_GRANTED
-            }) {
+            if (hasImageAccess() || hasVideoAccess()) {
                 loadMedia()
             } else {
-                count.text = "Please allow media access."
+                count.text = "Please allow photo or video access."
             }
         }
     }
@@ -93,8 +131,13 @@ class MainActivity : Activity() {
     private fun loadMedia() {
         val items = mutableListOf<MediaItem>()
 
-        readImages(items)
-        readVideos(items)
+        if (hasImageAccess()) {
+            readImages(items)
+        }
+
+        if (hasVideoAccess()) {
+            readVideos(items)
+        }
 
         count.text = "Photos & Videos: ${items.size}"
         recycler.adapter = MediaAdapter(items)
@@ -109,29 +152,33 @@ class MainActivity : Activity() {
             MediaStore.Images.Media.DISPLAY_NAME
         )
 
-        contentResolver.query(
-            collection,
-            projection,
-            null,
-            null,
-            "${MediaStore.Images.Media.DATE_ADDED} DESC"
-        )?.use { cursor ->
+        try {
+            contentResolver.query(
+                collection,
+                projection,
+                null,
+                null,
+                "${MediaStore.Images.Media.DATE_ADDED} DESC"
+            )?.use { cursor ->
 
-            val idColumn = cursor.getColumnIndexOrThrow(
-                MediaStore.Images.Media._ID
-            )
+                val idColumn = cursor.getColumnIndexOrThrow(
+                    MediaStore.Images.Media._ID
+                )
 
-            val nameColumn = cursor.getColumnIndexOrThrow(
-                MediaStore.Images.Media.DISPLAY_NAME
-            )
+                val nameColumn = cursor.getColumnIndexOrThrow(
+                    MediaStore.Images.Media.DISPLAY_NAME
+                )
 
-            while (cursor.moveToNext()) {
-                val id = cursor.getLong(idColumn)
-                val name = cursor.getString(nameColumn) ?: "Photo"
-                val uri = Uri.withAppendedId(collection, id)
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(idColumn)
+                    val name = cursor.getString(nameColumn) ?: "Photo"
+                    val uri = Uri.withAppendedId(collection, id)
 
-                items.add(MediaItem(uri, name, false))
+                    items.add(MediaItem(uri, name, false))
+                }
             }
+        } catch (e: SecurityException) {
+            // Access may have changed.
         }
     }
 
@@ -144,29 +191,33 @@ class MainActivity : Activity() {
             MediaStore.Video.Media.DISPLAY_NAME
         )
 
-        contentResolver.query(
-            collection,
-            projection,
-            null,
-            null,
-            "${MediaStore.Video.Media.DATE_ADDED} DESC"
-        )?.use { cursor ->
+        try {
+            contentResolver.query(
+                collection,
+                projection,
+                null,
+                null,
+                "${MediaStore.Video.Media.DATE_ADDED} DESC"
+            )?.use { cursor ->
 
-            val idColumn = cursor.getColumnIndexOrThrow(
-                MediaStore.Video.Media._ID
-            )
+                val idColumn = cursor.getColumnIndexOrThrow(
+                    MediaStore.Video.Media._ID
+                )
 
-            val nameColumn = cursor.getColumnIndexOrThrow(
-                MediaStore.Video.Media.DISPLAY_NAME
-            )
+                val nameColumn = cursor.getColumnIndexOrThrow(
+                    MediaStore.Video.Media.DISPLAY_NAME
+                )
 
-            while (cursor.moveToNext()) {
-                val id = cursor.getLong(idColumn)
-                val name = cursor.getString(nameColumn) ?: "Video"
-                val uri = Uri.withAppendedId(collection, id)
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(idColumn)
+                    val name = cursor.getString(nameColumn) ?: "Video"
+                    val uri = Uri.withAppendedId(collection, id)
 
-                items.add(MediaItem(uri, name, true))
+                    items.add(MediaItem(uri, name, true))
+                }
             }
+        } catch (e: SecurityException) {
+            // Access may have changed.
         }
     }
 }
