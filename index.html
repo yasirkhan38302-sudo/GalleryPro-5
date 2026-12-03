@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071b16">
+<title>Gallery Pro</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand-mark">✦</div>
+  <div class="brand-copy"><strong>GALLERY <span>PRO</span></strong><small>Your memories, beautifully kept</small></div>
+  <button class="icon-btn" id="themeBtn" aria-label="Change theme">☼</button>
+</header>
+
+<main class="screen active" id="photosScreen">
+  <div class="screen-title"><div><p class="eyebrow">YOUR COLLECTION</p><h1>Photos</h1></div><button class="round-btn" id="addPhotosBtn">＋</button></div>
+  <div class="summary-row">
+    <span id="photoSummary">0 memories</span><button class="text-btn" id="sortBtn">Sort: Newest⌄</button>
+  </div>
+  <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search photos, videos, albums..."><button id="clearSearch" aria-label="Clear search">×</button></div>
+  <div class="filter-row">
+    <button class="chip active" data-filter="all">All</button>
+    <button class="chip" data-filter="image">Photos</button>
+    <button class="chip" data-filter="video">Videos</button>
+    <button class="chip" data-filter="favorite">♥ Favourites</button>
+  </div>
+  <div id="photoGroups" class="photo-groups"></div>
+  <div class="empty-state" id="photosEmpty"><div class="empty-art">▧</div><h2>Your memories live here</h2><p>Add photos or videos from your device to start your collection.</p><button class="gold-btn" id="emptyAddBtn">＋ Add media</button></div>
+</main>
+
+<main class="screen" id="albumsScreen">
+  <div class="screen-title"><div><p class="eyebrow">ORGANIZE YOUR MOMENTS</p><h1>Albums</h1></div><button class="round-btn" id="newAlbumBtn">＋</button></div>
+  <p class="muted intro" id="albumIntro">Your memories, sorted into collections.</p>
+  <div class="album-grid" id="albumGrid"></div>
+  <div class="empty-state" id="albumsEmpty"><div class="empty-art">▱</div><h2>No albums yet</h2><p>Create an album, then add media to it.</p><button class="gold-btn" id="emptyAlbumBtn">＋ Create album</button></div>
+</main>
+
+<main class="screen" id="toolsScreen">
+  <div class="screen-title"><div><p class="eyebrow">SMART GALLERY</p><h1>Tools</h1></div></div>
+  <div class="tool-card"><div class="tool-icon">⌕</div><div><strong>Find a memory</strong><p>Search by file name or album name.</p></div><button class="tool-action" id="toolSearchBtn">Open</button></div>
+  <div class="tool-card"><div class="tool-icon">♥</div><div><strong>Favourite memories</strong><p id="favoriteToolCount">0 saved favourites</p></div><button class="tool-action" id="toolFavBtn">View</button></div>
+  <div class="tool-card"><div class="tool-icon">◷</div><div><strong>Recently added</strong><p id="recentToolCount">No media added yet</p></div><button class="tool-action" id="toolRecentBtn">View</button></div>
+  <div class="tool-card"><div class="tool-icon">▤</div><div><strong>Storage overview</strong><p id="storageOverview">Calculating your collection…</p></div></div>
+  <div class="tool-card"><div class="tool-icon">✧</div><div><strong>Media analysis</strong><p>View dimensions, file size, format and duration where available.</p></div></div>
+  <div class="note-card"><strong>Privacy note</strong><p>Your selected media is stored in this browser's local app storage on this device. It is not uploaded to a server. Removing an item here removes the app's stored copy, not the original file in your phone's gallery.</p></div>
+</main>
+
+<input type="file" id="mediaPicker" accept="image/*,video/*" multiple hidden>
+<nav class="bottom-nav">
+  <button class="nav-item active" data-screen="photosScreen"><span>▧</span><small>Photos</small></button>
+  <button class="nav-item" data-screen="albumsScreen"><span>▱</span><small>Albums</small></button>
+  <button class="nav-item" data-screen="toolsScreen"><span>⊞</span><small>Tools</small></button>
+</nav>
+
+<div class="viewer" id="viewer">
+  <div class="viewer-top"><button class="viewer-close" id="closeViewer">‹</button><div><strong id="viewerTitle">Preview</strong><small id="viewerSub"></small></div><button class="viewer-fav" id="viewerFav">♡</button></div>
+  <div class="viewer-media" id="viewerMedia"></div>
+  <section class="details-panel">
+    <div class="details-heading"><strong>Media details</strong><span class="status-pill" id="mediaKind">PHOTO</span></div>
+    <div class="details-grid" id="mediaDetails"></div>
+    <div class="viewer-actions"><button id="shareInfoBtn">Copy details</button><button class="danger-btn" id="deleteMediaBtn">Remove from app</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
