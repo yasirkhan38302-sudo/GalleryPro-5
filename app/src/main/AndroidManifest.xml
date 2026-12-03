@@ -21,16 +21,14 @@
         android:label="Gallery Pro 5"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        <!-- Main Gallery Screen -->
+        <!-- Main Gallery -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category
-                    android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
         </activity>
@@ -43,6 +41,11 @@
         <!-- Video Player -->
         <activity
             android:name=".VideoPlayerActivity"
+            android:exported="false" />
+
+        <!-- Albums -->
+        <activity
+            android:name=".AlbumActivity"
             android:exported="false" />
 
     </application>
