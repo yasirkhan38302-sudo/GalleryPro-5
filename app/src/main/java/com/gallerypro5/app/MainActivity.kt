@@ -5,10 +5,12 @@ import android.app.Activity
 import android.os.Bundle
 import android.os.Build
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.MediaStore
 import android.net.Uri
 import android.widget.TextView
+import android.widget.Button
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.GridLayoutManager
 
@@ -43,6 +45,14 @@ class MainActivity : Activity() {
         count = findViewById(R.id.mediaCount)
 
         recycler.layoutManager = GridLayoutManager(this, 2)
+
+        val albumsButton: Button = findViewById(R.id.openAlbums)
+
+        albumsButton.setOnClickListener {
+            startActivity(
+                Intent(this, AlbumActivity::class.java)
+            )
+        }
 
         checkAccess()
     }
@@ -87,7 +97,6 @@ class MainActivity : Activity() {
         readVideos(items)
 
         count.text = "Photos & Videos: ${items.size}"
-
         recycler.adapter = MediaAdapter(items)
     }
 
@@ -118,8 +127,7 @@ class MainActivity : Activity() {
 
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
-                val name = cursor.getString(nameColumn)
-
+                val name = cursor.getString(nameColumn) ?: "Photo"
                 val uri = Uri.withAppendedId(collection, id)
 
                 items.add(MediaItem(uri, name, false))
@@ -154,8 +162,7 @@ class MainActivity : Activity() {
 
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
-                val name = cursor.getString(nameColumn)
-
+                val name = cursor.getString(nameColumn) ?: "Video"
                 val uri = Uri.withAppendedId(collection, id)
 
                 items.add(MediaItem(uri, name, true))
