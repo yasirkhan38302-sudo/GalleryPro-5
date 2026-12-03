@@ -12,7 +12,9 @@
         android:allowBackup="true"
         android:label="Gallery Pro 5"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-
+<activity
+    android:name=".PhotoViewerActivity"
+    android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
