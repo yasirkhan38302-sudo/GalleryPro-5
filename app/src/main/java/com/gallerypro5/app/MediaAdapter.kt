@@ -2,14 +2,12 @@
 package com.gallerypro5.app
 
 import android.net.Uri
-import android.view.View
 import android.view.ViewGroup
-import android.view.Gravity
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.LinearLayout
 import android.graphics.Color
-import android.view.ViewGroup.LayoutParams
+import android.content.Intent
 import androidx.recyclerview.widget.RecyclerView
 
 data class MediaItem(
@@ -24,6 +22,7 @@ class MediaAdapter(
 
     class MediaViewHolder(val layout: LinearLayout) :
         RecyclerView.ViewHolder(layout) {
+
         val image = ImageView(layout.context)
         val title = TextView(layout.context)
 
@@ -32,8 +31,10 @@ class MediaAdapter(
             layout.setPadding(6, 6, 6, 6)
 
             image.layoutParams = LinearLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT, 300
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                300
             )
+
             image.scaleType = ImageView.ScaleType.CENTER_CROP
 
             title.setTextColor(Color.WHITE)
@@ -46,14 +47,17 @@ class MediaAdapter(
     }
 
     override fun onCreateViewHolder(
-        parent: ViewGroup, viewType: Int
+        parent: ViewGroup,
+        viewType: Int
     ): MediaViewHolder {
+
         val layout = LinearLayout(parent.context)
         return MediaViewHolder(layout)
     }
 
     override fun onBindViewHolder(
-        holder: MediaViewHolder, position: Int
+        holder: MediaViewHolder,
+        position: Int
     ) {
         val item = items[position]
 
@@ -66,7 +70,46 @@ class MediaAdapter(
         } else {
             holder.image.setImageURI(item.uri)
         }
+
+        holder.image.setOnClickListener {
+
+            if (item.isVideo) {
+
+                val intent = Intent(
+                    holder.layout.context,
+                    VideoPlayerActivity::class.java
+                )
+
+                intent.putExtra(
+                    "media_uri",
+                    item.uri.toString()
+                )
+
+                holder.layout.context.startActivity(intent)
+
+            } else {
+
+                val intent = Intent(
+                    holder.layout.context,
+                    PhotoViewerActivity::class.java
+                )
+
+                intent.putExtra(
+                    "media_uri",
+                    item.uri.toString()
+                )
+
+                intent.putExtra(
+                    "media_name",
+                    item.name
+                )
+
+                holder.layout.context.startActivity(intent)
+            }
+        }
     }
 
-    override fun getItemCount(): Int = items.size
+    override fun getItemCount(): Int {
+        return items.size
+    }
 }
