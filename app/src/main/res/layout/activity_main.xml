@@ -11,11 +11,19 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Gallery Pro 5"
+        android:text="GALLERY PRO 5"
         android:textColor="#D9B65D"
         android:textSize="27sp"
         android:textStyle="bold"
         android:padding="12dp"/>
+
+    <Button
+        android:id="@+id/openAlbums"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:text="📁  MY ALBUMS"
+        android:textColor="#101B18"
+        android:backgroundTint="#D9B65D"/>
 
     <TextView
         android:id="@+id/mediaCount"
@@ -24,7 +32,7 @@
         android:text="Your Photos & Videos"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
-        android:padding="8dp"/>
+        android:padding="12dp"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/galleryRecycler"
