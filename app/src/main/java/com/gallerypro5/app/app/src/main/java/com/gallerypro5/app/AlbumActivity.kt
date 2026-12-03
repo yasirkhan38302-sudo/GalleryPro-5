@@ -4,11 +4,11 @@ package com.gallerypro5.app
 import android.app.Activity
 import android.os.Bundle
 import android.provider.MediaStore
+import android.content.Intent
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
 import android.graphics.Color
-import android.view.Gravity
 
 class AlbumActivity : Activity() {
 
@@ -33,6 +33,7 @@ class AlbumActivity : Activity() {
         list.orientation = LinearLayout.VERTICAL
 
         scroll.addView(list)
+
         root.addView(
             scroll,
             LinearLayout.LayoutParams(
@@ -93,8 +94,8 @@ class AlbumActivity : Activity() {
                     albums[name] = (albums[name] ?: 0) + 1
                 }
             }
-        } catch (e: Exception) {
-            // Keep the screen available if access is limited.
+        } catch (e: SecurityException) {
+            // Access may be limited.
         }
     }
 
@@ -110,6 +111,18 @@ class AlbumActivity : Activity() {
         row.setTextColor(Color.WHITE)
         row.setPadding(18, 22, 18, 22)
         row.setBackgroundColor(0xFF263A33.toInt())
+
+        row.setOnClickListener {
+            if (name != "No albums found") {
+                val intent = Intent(
+                    this,
+                    AlbumMediaActivity::class.java
+                )
+
+                intent.putExtra("album_name", name)
+                startActivity(intent)
+            }
+        }
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
